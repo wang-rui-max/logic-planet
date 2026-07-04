@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10182e">
+  <title>逻辑星球 · 数理益智游戏</title>
+  <style>
+:root {
+  --bg: #f5f7fc;
+  --surface: rgba(255, 255, 255, 0.88);
+  --ink: #17213a;
+  --muted: #788198;
+  --line: #e6e9f2;
+  --navy: #111a31;
+  --purple: #7667ee;
+  --purple-dark: #5b4ed6;
+  --coral: #ff7b6e;
+  --cyan: #43c4cf;
+  --amber: #f5b94c;
+  --shadow: 0 18px 50px rgba(39, 48, 86, .1);
+  --radius: 24px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background: var(--bg);
+  font-family: "Microsoft YaHei UI", "PingFang SC", "Segoe UI", sans-serif;
+  overflow-x: hidden;
+}
+button, input { font: inherit; }
+button { cursor: pointer; }
+.ambient { position: fixed; border-radius: 50%; filter: blur(2px); pointer-events: none; opacity: .45; }
+.ambient-one { width: 320px; height: 320px; right: -100px; top: -80px; background: radial-gradient(circle, #ddd7ff, transparent 68%); }
+.ambient-two { width: 380px; height: 380px; left: 90px; bottom: -190px; background: radial-gradient(circle, #d7f4f7, transparent 68%); }
+
+.app-shell { display: flex; min-height: 100vh; position: relative; }
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 20;
+  width: 238px;
+  padding: 30px 22px 24px;
+  color: white;
+  background:
+    radial-gradient(circle at 25% 90%, rgba(101, 85, 205, .32), transparent 34%),
+    linear-gradient(165deg, #131d36 0%, #10172b 100%);
+  display: flex;
+  flex-direction: column;
+}
+.brand { display: flex; gap: 12px; align-items: center; padding: 0 10px 32px; }
+.brand strong { display: block; font-size: 19px; letter-spacing: 1px; }
+.brand small { color: #8f9ab5; font-size: 11px; }
+.brand-mark { width: 38px; height: 38px; position: relative; display: grid; place-items: center; }
+.brand-mark span { position: absolute; border-radius: 8px; background: linear-gradient(135deg, #8879f3, #6051d4); transform: rotate(45deg); }
+.brand-mark span:nth-child(1) { width: 28px; height: 28px; }
+.brand-mark span:nth-child(2) { width: 16px; height: 16px; background: #1b2743; }
+.brand-mark span:nth-child(3) { width: 6px; height: 6px; background: #65d6d0; }
+.game-nav { display: grid; gap: 7px; }
+.nav-item {
+  border: 0;
+  color: #9ca7c1;
+  background: transparent;
+  border-radius: 13px;
+  padding: 12px 13px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  text-align: left;
+  transition: .22s ease;
+}
+.nav-item:hover { color: white; background: rgba(255,255,255,.06); transform: translateX(2px); }
+.nav-item.active { color: white; background: linear-gradient(100deg, rgba(119,102,238,.3), rgba(119,102,238,.12)); box-shadow: inset 3px 0 #8273f1; }
+.nav-icon { width: 24px; text-align: center; font-weight: 800; font-size: 17px; }
+.sidebar-card {
+  margin-top: auto;
+  padding: 18px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 18px;
+  background: rgba(255,255,255,.045);
+  position: relative;
+  overflow: hidden;
+}
+.sidebar-card::after { content:""; position:absolute; width:90px; height:90px; right:-40px; top:-45px; border-radius:50%; background:rgba(119,102,238,.18); }
+.sidebar-card > strong { display: block; font-size: 13px; color: #c8cee0; }
+.mini-orbit { float: right; color: #8c7df3; }
+.brain-score { font-size: 24px; font-weight: 800; margin: 9px 0; }
+.brain-score span { color: #9d90ff; }
+.progress-track { height: 5px; background: rgba(255,255,255,.1); border-radius: 5px; margin-bottom: 8px; overflow: hidden; }
+.progress-track i { display:block; height:100%; width:0; border-radius:5px; background:linear-gradient(90deg,#7667ee,#58d1cd); transition:width .4s; }
+.sidebar-card small { color: #77829c; font-size: 10px; }
+
+.main-content { margin-left: 238px; width: calc(100% - 238px); padding: 34px clamp(28px, 5vw, 74px) 60px; position: relative; }
+.topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 30px; }
+.eyebrow { font-size: 10px; color: #8f96ab; font-weight: 800; letter-spacing: 2px; margin: 0 0 6px; }
+.topbar h1 { font-size: clamp(22px, 2.3vw, 31px); margin: 0; line-height: 1.25; }
+.top-stats { display: flex; align-items: center; gap: 10px; }
+.top-stats > div {
+  min-width: 72px;
+  padding: 9px 12px;
+  background: rgba(255,255,255,.72);
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 14px;
+  box-shadow: 0 7px 20px rgba(44,57,91,.05);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 7px;
+  align-items:center;
+}
+.top-stats span { grid-row: span 2; }
+.top-stats strong { font-size: 15px; line-height:1; }
+.top-stats small { color: var(--muted); font-size: 9px; }
+.menu-button { display:none; border:0; background:white; border-radius:10px; width:40px; height:40px; box-shadow:var(--shadow); }
+
+.page { display: none; animation: pageIn .35s ease; }
+.page.active { display: block; }
+@keyframes pageIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+.hero-card {
+  min-height: 285px;
+  border-radius: 30px;
+  color: white;
+  padding: clamp(30px, 4vw, 48px);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  background:
+    radial-gradient(circle at 83% 10%, rgba(255,255,255,.12), transparent 22%),
+    linear-gradient(122deg, #6659da 0%, #7b6ae8 50%, #6658d8 100%);
+  box-shadow: 0 24px 50px rgba(101, 86, 215, .25);
+}
+.hero-card::before { content:""; position:absolute; width:430px; height:430px; right:-90px; top:-185px; border:1px solid rgba(255,255,255,.11); border-radius:50%; box-shadow:0 0 0 48px rgba(255,255,255,.035),0 0 0 96px rgba(255,255,255,.025); }
+.hero-copy { max-width: 560px; position: relative; z-index:2; }
+.pill { display:inline-block; font-size:11px; font-weight:700; letter-spacing:1px; padding:6px 11px; border-radius:30px; background:rgba(255,255,255,.13); border:1px solid rgba(255,255,255,.16); }
+.hero-copy h2 { font-size: clamp(28px, 3.2vw, 43px); line-height:1.23; margin:16px 0 12px; }
+.hero-copy h2 em { font-style:normal; color:#7ce1d5; }
+.hero-copy p { max-width:520px; color:#e1dff7; font-size:14px; line-height:1.8; margin:0 0 22px; }
+.primary-btn {
+  border: 0;
+  border-radius: 13px;
+  padding: 12px 20px;
+  color: #5548c8;
+  background: white;
+  box-shadow: 0 9px 22px rgba(26,20,88,.18);
+  font-weight: 800;
+  transition: .2s ease;
+}
+.primary-btn:hover { transform: translateY(-2px); box-shadow:0 12px 26px rgba(26,20,88,.24); }
+.primary-btn span { margin-left:15px; }
+.primary-btn.compact { color:white; background:linear-gradient(135deg,var(--purple),var(--purple-dark)); padding:11px 20px; }
+.hero-visual { position:absolute; right:clamp(35px,8vw,120px); width:240px; height:220px; }
+.planet { position:absolute; width:132px; height:132px; top:45px; left:55px; border-radius:50%; background:linear-gradient(145deg,#73ded3,#45bcbf); box-shadow:inset -15px -18px 24px rgba(25,126,137,.15),0 22px 38px rgba(28,27,103,.2); }
+.planet-ring { position:absolute; width:212px; height:56px; top:38px; left:-40px; border:13px solid #f2b45f; border-radius:50%; transform:rotate(-13deg); box-shadow:0 8px 5px rgba(38,29,119,.12); }
+.planet::after { content:""; position:absolute; inset:0; border-radius:50%; clip-path:polygon(0 0,100% 0,100% 50%,0 50%); background:inherit; z-index:2; }
+.planet-face { position:absolute; z-index:3; color:#198d95; font-size:27px; font-weight:bold; left:51px; top:56px; transform:rotate(-4deg); }
+.spot { position:absolute; border-radius:50%; background:rgba(31,150,157,.28); z-index:3; }
+.spot-a { width:18px; height:11px; top:27px; left:31px; transform:rotate(-20deg); }
+.spot-b { width:11px; height:7px; bottom:25px; right:30px; }
+.floating-symbol { position:absolute; display:grid; place-items:center; border-radius:12px; color:#7667dd; background:#fff; box-shadow:0 12px 25px rgba(32,25,109,.18); font-weight:900; }
+.symbol-a { width:40px;height:40px;left:15px;top:6px;transform:rotate(-12deg); }
+.symbol-b { width:35px;height:35px;right:5px;top:5px;transform:rotate(10deg);color:#f09569; }
+.symbol-c { width:40px;height:40px;right:4px;bottom:9px;transform:rotate(12deg);color:#42b6b4; }
+.star { position:absolute;color:#fff3bb;font-size:20px;animation:twinkle 2s infinite alternate; }
+.star-a{right:20px;top:75px}.star-b{left:10px;bottom:30px;animation-delay:1s}
+@keyframes twinkle{to{transform:scale(.55);opacity:.5}}
+
+.section-heading { display:flex; justify-content:space-between; align-items:end; margin:34px 4px 18px; }
+.section-heading h2 { margin:0;font-size:21px; }
+.section-heading > span { color:var(--muted);font-size:12px; }
+.game-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+.game-card { background:rgba(255,255,255,.83); border:1px solid white; border-radius:20px; padding:20px; box-shadow:0 10px 28px rgba(39,48,86,.06); transition:.25s ease; cursor:pointer; min-height:207px; display:flex; flex-direction:column; }
+.game-card:hover { transform:translateY(-6px); box-shadow:var(--shadow); }
+.game-card-top { display:flex; justify-content:space-between;align-items:start; }
+.game-glyph { width:46px;height:46px;display:grid;place-items:center;border-radius:14px;font-size:19px;font-weight:900; }
+.coral .game-glyph,.coral-bg{background:#fff0ed;color:var(--coral)}
+.violet .game-glyph,.violet-bg{background:#efedff;color:var(--purple)}
+.cyan .game-glyph,.cyan-bg{background:#e6f9fa;color:#28aeb8}
+.amber .game-glyph,.amber-bg{background:#fff6df;color:#e5a52e}
+.difficulty { color:#9ba2b2;background:#f5f6f9;border-radius:20px;padding:4px 8px;font-size:9px;font-weight:700; }
+.game-card h3 { margin:17px 0 6px;font-size:18px; }
+.game-card p { color:var(--muted);font-size:12px;line-height:1.65;margin:0; }
+.card-footer { margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding-top:14px; }
+.card-footer span{font-size:10px;color:#a4aaba}.card-footer button{border:0;width:28px;height:28px;border-radius:50%;background:#f2f3f8;color:#7c8497;transition:.2s}.game-card:hover .card-footer button{background:var(--purple);color:#fff}
+
+.game-layout { display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:22px;align-items:start; }
+.game-panel,.info-panel { background:var(--surface);border:1px solid white;border-radius:var(--radius);box-shadow:var(--shadow); }
+.game-panel { padding:26px; min-height:610px; }
+.info-panel { padding:28px; position:sticky;top:20px; }
+.info-icon { display:grid;place-items:center;width:52px;height:52px;border-radius:16px;font-size:21px;font-weight:900; }
+.info-panel h2{font-size:23px;margin:18px 0 10px}.info-panel>p{color:var(--muted);font-size:13px;line-height:1.8}
+.tip-box{margin:24px 0;padding:16px;background:#f6f7fb;border-radius:15px;border-left:3px solid #c2bafd}.tip-box strong{font-size:12px}.tip-box p{color:var(--muted);font-size:11px;line-height:1.7;margin:6px 0 0}
+.mini-stats{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:10px}.mini-stats span{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.mini-stats strong{color:var(--ink)}
+.panel-toolbar,.challenge-topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.segmented{display:flex;gap:4px;padding:4px;background:#f0f2f7;border-radius:12px}.segmented button{border:0;background:transparent;color:#8d95a8;padding:8px 13px;border-radius:9px;font-size:11px}.segmented button.active{color:var(--purple);background:white;box-shadow:0 4px 10px rgba(35,45,78,.08);font-weight:800}
+.icon-btn{border:1px solid var(--line);background:white;width:36px;height:36px;border-radius:10px;color:#8d95a8}.icon-btn.muted{opacity:.4;text-decoration:line-through}
+.hanoi-board{height:320px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:10px 12px 0;background:linear-gradient(180deg,#fafbfe,#f2f4f9);border-radius:20px;overflow:hidden}
+.tower{position:relative;height:100%;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:34px}
+.tower .rod{position:absolute;width:10px;height:210px;bottom:35px;border-radius:7px 7px 2px 2px;background:linear-gradient(90deg,#c9cbd5,#ebecef,#b8bbc7);box-shadow:3px 0 8px rgba(55,60,77,.12)}
+.tower .base{position:absolute;bottom:27px;width:92%;height:13px;border-radius:8px;background:linear-gradient(180deg,#cfd2dd,#adb1c0);box-shadow:0 5px 9px rgba(55,60,77,.14)}
+.tower>span{position:absolute;bottom:4px;color:#929aac;font-size:11px;font-weight:800}
+.disks{width:100%;z-index:2;display:flex;flex-direction:column-reverse;align-items:center}
+.disk{height:27px;border-radius:8px;margin-top:2px;border:2px solid rgba(255,255,255,.35);box-shadow:0 4px 7px rgba(51,45,91,.15),inset 0 -4px 6px rgba(51,45,91,.1);transition:transform .2s,filter .2s;cursor:grab;position:relative}
+.disk::after{content:"";position:absolute;width:13px;height:5px;border-radius:4px;background:rgba(255,255,255,.42);left:9px;top:5px}
+.disk.top:hover{filter:brightness(1.08);transform:translateY(-4px)}.disk.selected{filter:brightness(1.15);transform:translateY(-11px);box-shadow:0 0 0 4px rgba(118,103,238,.18)}
+.tower.target{background:rgba(118,103,238,.06);border-radius:15px}
+.status-strip{display:grid;grid-template-columns:repeat(3,1fr);margin:20px 0;border:1px solid var(--line);border-radius:15px;overflow:hidden}
+.status-strip>div{text-align:center;padding:12px;border-right:1px solid var(--line)}.status-strip>div:last-child{border:0}.status-strip small{display:block;color:var(--muted);font-size:9px;margin-bottom:3px}.status-strip strong{font-size:18px}
+.game-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}.soft-btn{border:1px solid var(--line);border-radius:11px;background:white;color:#737c91;padding:10px 14px;font-size:11px;font-weight:700;transition:.2s}.soft-btn:hover{border-color:#c9c3f5;color:var(--purple);transform:translateY(-1px)}.soft-btn.accent{background:#f1efff;color:var(--purple);border-color:#e9e5ff}
+
+.centered-panel{padding:32px 6vw;text-align:center}
+.round-label{color:var(--muted);font-size:12px}.round-label b{color:var(--ink)}.timer-chip{padding:7px 11px;border-radius:10px;background:#f1efff;color:var(--purple);font-size:11px;font-weight:800}
+.number-cards{display:flex;justify-content:center;gap:16px;margin:25px 0}
+.number-card{width:82px;height:105px;border-radius:17px;background:white;border:1px solid #eceef4;box-shadow:0 12px 20px rgba(53,57,91,.09);display:grid;place-items:center;font-size:35px;font-weight:900;color:var(--purple);position:relative}
+.number-card::before{content:"✦";position:absolute;top:7px;left:9px;font-size:8px;color:#b9b1f7}.number-card::after{content:"✦";position:absolute;bottom:7px;right:9px;font-size:8px;color:#b9b1f7}
+.number-card:nth-child(2){color:#ef8575;transform:rotate(-2deg)}.number-card:nth-child(3){color:#34b9bd;transform:rotate(2deg)}.number-card:nth-child(4){color:#e3a632}
+.instruction{font-size:11px;color:var(--muted);margin:15px 0}
+.expression-wrap{max-width:500px;margin:0 auto;display:flex;align-items:center;background:#f4f5f9;border:2px solid transparent;border-radius:14px;padding:5px 15px;transition:.2s}.expression-wrap:focus-within{border-color:#c8c0ff;background:white}.expression-wrap input{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:10px;font-size:17px;text-align:center;color:var(--ink)}.expression-wrap span{font-weight:800;color:var(--purple)}
+.math-keypad{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:16px auto;max-width:510px}.math-keypad button{border:1px solid var(--line);background:white;border-radius:10px;min-width:42px;height:38px;color:#606a80;font-weight:700}.math-keypad button:hover{border-color:#bdb5f2;color:var(--purple)}
+.feedback,.explanation-box{margin:14px auto;max-width:540px;min-height:44px;border-radius:12px;background:#f7f8fb;color:#8a92a5;padding:12px;font-size:11px;line-height:1.7}.feedback.success,.explanation-box.success{background:#eaf9f3;color:#23856e}.feedback.error,.explanation-box.error{background:#fff0ed;color:#cd5e50}
+.centered-actions{margin-top:18px}
+
+.code-display{display:flex;justify-content:center;gap:14px;margin:25px 0}.code-display span{width:66px;height:76px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(145deg,#f3f5f9,#fff);border:1px solid var(--line);color:#b8bfcd;font-size:27px;font-weight:900;box-shadow:0 10px 20px rgba(56,65,94,.06)}.code-display span.revealed{color:#25a9b1;background:#eafafb;border-color:#c8eff1}
+.code-input-row{display:flex;justify-content:center;gap:10px;margin-bottom:14px}.code-input-row input{width:230px;border:2px solid var(--line);border-radius:12px;padding:10px 15px;text-align:center;outline:0;letter-spacing:7px;font-weight:800}.code-input-row input:focus{border-color:#8ad6db}
+.digit-keypad{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;max-width:500px;margin:0 auto 22px}.digit-keypad button{border:1px solid var(--line);background:white;border-radius:9px;width:37px;height:35px;color:#5f687b}.digit-keypad button:last-child{width:55px}
+.guess-history-wrap{border:1px solid var(--line);border-radius:15px;overflow:hidden;margin:10px 0 18px}.history-header{display:flex;justify-content:space-between;padding:11px 15px;background:#f5f6f9;color:#81899a;font-size:9px}.dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px}.dot.exact{background:#44c69e}.dot.partial{background:#f2b84d}.guess-history{height:190px;overflow:auto;padding:8px 15px}.empty-history{height:100%;display:grid;place-items:center;color:#aab0bd;font-size:11px}.guess-row{display:grid;grid-template-columns:32px 1fr auto;align-items:center;padding:9px;border-bottom:1px solid #f0f1f5}.guess-row:last-child{border:0}.guess-index{color:#afb5c1;font-size:10px}.guess-value{font-size:17px;font-weight:800;letter-spacing:7px}.guess-result{font-size:12px;font-weight:800}.guess-result b{color:#2bb58b}.guess-result i{font-style:normal;color:#dda32d;margin-left:3px}
+
+.sequence-question{padding:35px 10px 25px;background:linear-gradient(145deg,#f7f6ff,#fafbfe);border-radius:20px;margin-bottom:20px}.sequence-question p{margin:0 0 26px;color:var(--muted);font-size:11px}.sequence-line{display:flex;justify-content:center;align-items:center;gap:clamp(8px,2vw,22px);flex-wrap:wrap}.sequence-item{font-size:clamp(20px,2.4vw,31px);font-weight:900;position:relative}.sequence-item:not(:last-child)::after{content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:#c6cad5;right:calc(clamp(8px,2vw,22px) / -2 - 2px);top:50%}.sequence-item.missing{color:var(--purple);width:48px;height:48px;border-radius:13px;background:#e9e6ff;display:grid;place-items:center}
+.answer-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:600px;margin:0 auto}.answer-btn{border:2px solid var(--line);border-radius:14px;background:white;padding:15px;color:var(--ink);font-size:17px;font-weight:800;transition:.2s}.answer-btn:hover:not(:disabled){border-color:#b9b0f3;transform:translateY(-2px)}.answer-btn.correct{background:#e9f9f3;border-color:#65cfae;color:#24856a}.answer-btn.wrong{background:#fff0ed;border-color:#ee9a8f;color:#c95b4c}
+
+.toast{position:fixed;z-index:60;left:50%;bottom:28px;transform:translate(-50%,30px);padding:11px 18px;border-radius:12px;background:#17213a;color:white;font-size:12px;box-shadow:0 15px 35px rgba(20,28,49,.25);opacity:0;pointer-events:none;transition:.3s}.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;z-index:70;inset:0;background:rgba(16,23,43,.48);backdrop-filter:blur(6px);display:grid;place-items:center;padding:20px;opacity:0;pointer-events:none;transition:.25s}.modal.open{opacity:1;pointer-events:auto}.modal-card{width:min(430px,100%);background:white;border-radius:27px;padding:38px;text-align:center;transform:scale(.92);transition:.25s;box-shadow:0 30px 80px rgba(15,22,43,.25)}.modal.open .modal-card{transform:scale(1)}.celebration{width:68px;height:68px;border-radius:22px;background:linear-gradient(135deg,#ece8ff,#dcf8f5);color:var(--purple);display:grid;place-items:center;margin:0 auto 17px;font-size:28px}.modal-kicker{font-size:9px;letter-spacing:2px;color:#9da4b5;font-weight:800}.modal-card h2{margin:9px 0}.modal-card p{color:var(--muted);font-size:12px;line-height:1.7}.modal-actions{display:flex;justify-content:center;gap:10px;margin-top:22px}
+
+@media(max-width:1100px){.game-grid{grid-template-columns:repeat(2,1fr)}.hero-visual{opacity:.55;right:20px}.hero-copy{max-width:65%}.game-layout{grid-template-columns:1fr}.info-panel{position:static;display:grid;grid-template-columns:auto 1fr;gap:0 18px}.info-panel h2{margin-top:10px}.info-panel>p,.tip-box,.mini-stats{grid-column:1/-1}}
+@media(max-width:760px){.sidebar{transform:translateX(-100%);transition:.25s}.sidebar.open{transform:none;box-shadow:20px 0 40px rgba(17,26,49,.25)}.main-content{margin-left:0;width:100%;padding:22px 16px 40px}.menu-button{display:block}.topbar{gap:12px}.topbar>div:nth-child(2){flex:1}.top-stats>div{min-width:auto;padding:8px}.top-stats small{display:none}.hero-card{min-height:350px}.hero-copy{max-width:100%}.hero-visual{opacity:.22;right:-10px;bottom:-10px}.game-grid{grid-template-columns:1fr}.game-panel{padding:18px;min-height:auto}.centered-panel{padding:22px 15px}.info-panel{padding:22px}.hanoi-board{height:280px;padding-inline:0;gap:2px}.tower .rod{height:180px}.disk{height:23px}.number-cards{gap:7px}.number-card{width:61px;height:82px;font-size:27px}.answer-grid{grid-template-columns:repeat(2,1fr)}.segmented button{padding:7px 9px}.top-stats>div:nth-child(2){display:none}.history-header span:last-child{display:none}}
+@media(max-width:430px){.topbar h1{font-size:19px}.game-actions{gap:6px}.soft-btn{padding:9px 10px}.code-display span{width:52px;height:62px}.code-input-row{flex-direction:column}.code-input-row input{width:100%}.expression-wrap input{font-size:14px}.hero-card{padding:28px 24px}}
+
+</style>
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div>
+          <strong>逻辑星球</strong>
+          <small>让思考变得好玩</small>
+        </div>
+      </div>
+
+      <nav class="game-nav" aria-label="游戏导航">
+        <button class="nav-item active" data-page="home">
+          <span class="nav-icon">⌂</span><span>游戏大厅</span>
+        </button>
+        <button class="nav-item" data-page="hanoi">
+          <span class="nav-icon">♜</span><span>汉诺塔</span>
+        </button>
+        <button class="nav-item" data-page="twentyfour">
+          <span class="nav-icon">24</span><span>24 点</span>
+        </button>
+        <button class="nav-item" data-page="codebreaker">
+          <span class="nav-icon">⌗</span><span>数字密码</span>
+        </button>
+        <button class="nav-item" data-page="sequence">
+          <span class="nav-icon">∞</span><span>数列挑战</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-card">
+        <div class="mini-orbit">✦</div>
+        <strong>今日脑力值</strong>
+        <div class="brain-score"><span id="brainScore">0</span> XP</div>
+        <div class="progress-track"><i id="brainProgress"></i></div>
+        <small>完成游戏即可积累</small>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="menu-button" id="menuButton" aria-label="展开菜单">☰</button>
+        <div>
+          <p class="eyebrow" id="pageEyebrow">WELCOME, EXPLORER</p>
+          <h1 id="pageTitle">今天，想解开什么谜题？</h1>
+        </div>
+        <div class="top-stats">
+          <div><span>🔥</span><strong id="streakCount">0</strong><small>连胜</small></div>
+          <div><span>★</span><strong id="totalWins">0</strong><small>通关</small></div>
+        </div>
+      </header>
+
+      <section class="page active" id="homePage">
+        <div class="hero-card">
+          <div class="hero-copy">
+            <span class="pill">每日思维训练</span>
+            <h2>用一点好奇心，<br><em>撬动整个宇宙。</em></h2>
+            <p>从经典递归到数字推理，四种玩法帮你热身大脑。没有压力，只有恰到好处的挑战。</p>
+            <button class="primary-btn" data-go="hanoi">开始挑战 <span>→</span></button>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <div class="planet">
+              <div class="planet-ring"></div>
+              <div class="planet-face">◡</div>
+              <i class="spot spot-a"></i>
+              <i class="spot spot-b"></i>
+            </div>
+            <span class="floating-symbol symbol-a">π</span>
+            <span class="floating-symbol symbol-b">?</span>
+            <span class="floating-symbol symbol-c">∑</span>
+            <span class="star star-a">✦</span>
+            <span class="star star-b">✦</span>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <div><p class="eyebrow">CHOOSE A CHALLENGE</p><h2>精选游戏</h2></div>
+          <span>由浅入深，自由探索</span>
+        </div>
+
+        <div class="game-grid">
+          <article class="game-card coral" data-go="hanoi">
+            <div class="game-card-top"><span class="game-glyph">♜</span><span class="difficulty">经典</span></div>
+            <h3>汉诺塔</h3>
+            <p>移动圆盘，探索递归算法中优雅的规律。</p>
+            <div class="card-footer"><span>空间 · 规划</span><button aria-label="进入汉诺塔">→</button></div>
+          </article>
+          <article class="game-card violet" data-go="twentyfour">
+            <div class="game-card-top"><span class="game-glyph">24</span><span class="difficulty">烧脑</span></div>
+            <h3>24 点</h3>
+            <p>灵活组合四则运算，让四个数字恰好等于 24。</p>
+            <div class="card-footer"><span>计算 · 创造</span><button aria-label="进入24点">→</button></div>
+          </article>
+          <article class="game-card cyan" data-go="codebreaker">
+            <div class="game-card-top"><span class="game-glyph">⌗</span><span class="difficulty">推理</span></div>
+            <h3>数字密码</h3>
+            <p>根据每次反馈缩小范围，破解隐藏的四位密码。</p>
+            <div class="card-footer"><span>逻辑 · 排除</span><button aria-label="进入数字密码">→</button></div>
+          </article>
+          <article class="game-card amber" data-go="sequence">
+            <div class="game-card-top"><span class="game-glyph">∞</span><span class="difficulty">敏锐</span></div>
+            <h3>数列挑战</h3>
+            <p>发现藏在数字背后的规则，选出正确的下一项。</p>
+            <div class="card-footer"><span>观察 · 归纳</span><button aria-label="进入数列挑战">→</button></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="hanoiPage">
+        <div class="game-layout">
+          <div class="game-panel">
+            <div class="panel-toolbar">
+              <div class="segmented" id="hanoiLevels" aria-label="圆盘数量">
+                <button data-disks="3">3 层</button>
+                <button data-disks="4" class="active">4 层</button>
+                <button data-disks="5">5 层</button>
+                <button data-disks="6">6 层</button>
+                <button data-disks="7">7 层</button>
+              </div>
+              <button class="icon-btn" id="hanoiSound" aria-label="音效开关">♪</button>
+            </div>
+            <div class="hanoi-board" id="hanoiBoard">
+              <div class="tower" data-rod="0"><div class="rod"></div><div class="disks"></div><div class="base"></div><span>A</span></div>
+              <div class="tower" data-rod="1"><div class="rod"></div><div class="disks"></div><div class="base"></div><span>B</span></div>
+              <div class="tower" data-rod="2"><div class="rod"></div><div class="disks"></div><div class="base"></div><span>C</span></div>
+            </div>
+            <div class="status-strip">
+              <div><small>已用步数</small><strong id="hanoiMoves">0</strong></div>
+              <div><small>最佳步数</small><strong id="hanoiBest">15</strong></div>
+              <div><small>用时</small><strong id="hanoiTime">00:00</strong></div>
+            </div>
+            <div class="game-actions">
+              <button class="soft-btn" id="hanoiReset">↻ 重新开始</button>
+              <button class="soft-btn" id="hanoiUndo">↶ 撤销</button>
+              <button class="soft-btn accent" id="hanoiHint">✦ 提示一步</button>
+              <button class="primary-btn compact" id="hanoiAuto">自动演示</button>
+            </div>
+          </div>
+          <aside class="info-panel">
+            <span class="info-icon coral-bg">♜</span>
+            <h2>汉诺塔</h2>
+            <p>把所有圆盘从 A 柱移动到 C 柱。每次只能移动一个圆盘，并且大盘不能压在小盘上。</p>
+            <div class="tip-box"><strong>操作方法</strong><p>点击圆盘所在柱，再点击目标柱；也可以直接拖动最上方的圆盘。</p></div>
+            <div class="mini-stats"><span>难度 <strong id="hanoiDifficulty">入门</strong></span><span>理论最优 <strong id="hanoiTheory">2⁴−1</strong></span></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page" id="twentyfourPage">
+        <div class="game-layout">
+          <div class="game-panel centered-panel">
+            <div class="challenge-topline">
+              <span class="round-label">第 <b id="tfRound">1</b> 题</span>
+              <div class="timer-chip">◷ <span id="tfTime">00:00</span></div>
+            </div>
+            <div class="number-cards" id="numberCards"></div>
+            <p class="instruction">使用以上每个数字各一次，通过四则运算得到 24</p>
+            <div class="expression-wrap">
+              <input id="tfExpression" type="text" placeholder="在这里组成算式…" autocomplete="off" aria-label="24点算式">
+              <span>= ?</span>
+            </div>
+            <div class="math-keypad" id="mathKeypad">
+              <button data-key="+">＋</button><button data-key="-">−</button><button data-key="*">×</button>
+              <button data-key="/">÷</button><button data-key="(">(</button><button data-key=")">)</button>
+              <button data-key="back">⌫</button><button data-key="clear">清空</button>
+            </div>
+            <div class="feedback" id="tfFeedback">准备好了吗？试试你的第一种组合。</div>
+            <div class="game-actions centered-actions">
+              <button class="soft-btn" id="tfNew">换一题</button>
+              <button class="soft-btn accent" id="tfHint">✦ 查看提示</button>
+              <button class="primary-btn compact" id="tfCheck">验证答案</button>
+            </div>
+          </div>
+          <aside class="info-panel">
+            <span class="info-icon violet-bg">24</span>
+            <h2>24 点</h2>
+            <p>四个数字必须各用一次，可以使用加、减、乘、除和括号，最终结果等于 24。</p>
+            <div class="tip-box"><strong>小技巧</strong><p>先寻找能凑成 3、4、6、8、12 的组合，再考虑乘法，通常会更快。</p></div>
+            <div class="mini-stats"><span>本轮得分 <strong id="tfScore">0</strong></span><span>连续答对 <strong id="tfStreak">0</strong></span></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page" id="codebreakerPage">
+        <div class="game-layout">
+          <div class="game-panel">
+            <div class="challenge-topline">
+              <span class="round-label">破解 4 位不重复数字</span>
+              <div class="timer-chip">◷ <span id="codeTime">00:00</span></div>
+            </div>
+            <div class="code-display" id="codeDisplay">
+              <span>?</span><span>?</span><span>?</span><span>?</span>
+            </div>
+            <div class="code-input-row">
+              <input id="codeInput" inputmode="numeric" maxlength="4" placeholder="输入四位数字" aria-label="密码猜测">
+              <button class="primary-btn compact" id="codeGuess">确认猜测</button>
+            </div>
+            <div class="digit-keypad" id="digitKeypad"></div>
+            <div class="guess-history-wrap">
+              <div class="history-header"><span>猜测记录</span><span><i class="dot exact"></i>A 数字位置都对　<i class="dot partial"></i>B 仅数字对</span></div>
+              <div class="guess-history" id="guessHistory">
+                <div class="empty-history">还没有记录，输入你的第一组猜测吧</div>
+              </div>
+            </div>
+            <div class="game-actions">
+              <button class="soft-btn" id="codeNew">↻ 新密码</button>
+              <button class="soft-btn accent" id="codeHint">✦ 揭示一位</button>
+            </div>
+          </div>
+          <aside class="info-panel">
+            <span class="info-icon cyan-bg">⌗</span>
+            <h2>数字密码</h2>
+            <p>密码由 4 个互不重复的数字组成。每次猜测后，你会得到 A、B 两种线索。</p>
+            <div class="tip-box"><strong>线索示例</strong><p>“1A2B” 表示 1 个数字和位置都正确，另有 2 个数字正确但位置不对。</p></div>
+            <div class="mini-stats"><span>已猜次数 <strong id="codeTries">0</strong></span><span>推荐目标 <strong>≤ 8 次</strong></span></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page" id="sequencePage">
+        <div class="game-layout">
+          <div class="game-panel centered-panel">
+            <div class="challenge-topline">
+              <span class="round-label">题目 <b id="seqRound">1</b> / 8</span>
+              <div class="timer-chip">得分 <span id="seqScore">0</span></div>
+            </div>
+            <div class="sequence-question">
+              <p id="seqPrompt">找出问号处的数字</p>
+              <div class="sequence-line" id="sequenceLine"></div>
+            </div>
+            <div class="answer-grid" id="answerGrid"></div>
+            <div class="explanation-box" id="seqExplanation">观察相邻数字之间的变化，规律可能不止一种。</div>
+            <div class="game-actions centered-actions">
+              <button class="soft-btn accent" id="seqHint">✦ 给我提示</button>
+              <button class="primary-btn compact" id="seqNext" disabled>下一题 →</button>
+            </div>
+          </div>
+          <aside class="info-panel">
+            <span class="info-icon amber-bg">∞</span>
+            <h2>数列挑战</h2>
+            <p>观察数字间的关系，可能涉及等差、倍数、平方、交替变化或前项组合。</p>
+            <div class="tip-box"><strong>观察顺序</strong><p>先看差值，再看倍数；如果都不明显，尝试把奇数项和偶数项分开。</p></div>
+            <div class="mini-stats"><span>答对 <strong id="seqCorrect">0</strong></span><span>当前进度 <strong id="seqProgress">0%</strong></span></div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal" id="resultModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="celebration">✦</div>
+      <span class="modal-kicker">CHALLENGE COMPLETE</span>
+      <h2 id="modalTitle">漂亮！挑战完成</h2>
+      <p id="modalText"></p>
+      <div class="modal-actions">
+        <button class="soft-btn" id="modalHome">返回大厅</button>
+        <button class="primary-btn compact" id="modalAgain">再来一次</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+(() => {
+  "use strict";
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const padTime = seconds => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+
+  const state = {
+    stats: JSON.parse(localStorage.getItem("logicPlanetStats") || '{"xp":0,"wins":0,"streak":0}'),
+    currentPage: "home",
+    modalAction: null
+  };
+
+  function saveStats() {
+    localStorage.setItem("logicPlanetStats", JSON.stringify(state.stats));
+    $("#brainScore").textContent = state.stats.xp;
+    $("#totalWins").textContent = state.stats.wins;
+    $("#streakCount").textContent = state.stats.streak;
+    $("#brainProgress").style.width = `${state.stats.xp % 100}%`;
+  }
+
+  function reward(xp) {
+    state.stats.xp += xp;
+    state.stats.wins += 1;
+    state.stats.streak += 1;
+    saveStats();
+  }
+
+  let toastTimer;
+  function toast(message) {
+    const el = $("#toast");
+    el.textContent = message;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  const pageMeta = {
+    home: ["WELCOME, EXPLORER", "今天，想解开什么谜题？"],
+    hanoi: ["SPATIAL REASONING", "汉诺塔 · 规划每一步"],
+    twentyfour: ["ARITHMETIC CREATIVITY", "24 点 · 让数字碰撞"],
+    codebreaker: ["DEDUCTIVE REASONING", "数字密码 · 排除不可能"],
+    sequence: ["PATTERN RECOGNITION", "数列挑战 · 发现隐藏规律"]
+  };
+
+  function navigate(page) {
+    state.currentPage = page;
+    $(".page").forEach(el => el.classList.remove("active"));
+    $(`#${page}Page`).classList.add("active");
+    $(".nav-item").forEach(el => el.classList.toggle("active", el.dataset.page === page));
+    $("#pageEyebrow").textContent = pageMeta[page][0];
+    $("#pageTitle").textContent = pageMeta[page][1];
+    $("#sidebar").classList.remove("open");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  $(".nav-item").forEach(btn => btn.addEventListener("click", () => navigate(btn.dataset.page)));
+  $("[data-go]").forEach(el => el.addEventListener("click", () => navigate(el.dataset.go)));
+  $("#menuButton").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
+
+  function showModal(title, text, againAction) {
+    $("#modalTitle").textContent = title;
+    $("#modalText").textContent = text;
+    state.modalAction = againAction;
+    $("#resultModal").classList.add("open");
+    $("#resultModal").setAttribute("aria-hidden", "false");
+  }
+  function closeModal() {
+    $("#resultModal").classList.remove("open");
+    $("#resultModal").setAttribute("aria-hidden", "true");
+  }
+  $("#modalHome").addEventListener("click", () => { closeModal(); navigate("home"); });
+  $("#modalAgain").addEventListener("click", () => { closeModal(); state.modalAction?.(); });
+  $("#resultModal").addEventListener("click", e => { if (e.target.id === "resultModal") closeModal(); });
+
+  // 汉诺塔
+  const hanoi = {
+    count: 4, rods: [[], [], []], moves: 0, history: [], selected: null,
+    seconds: 0, timer: null, started: false, locked: false, sound: true, demo: false
+  };
+  const diskColors = [
+    ["#f0a54b", "#f6bf62"], ["#ee746b", "#fb9387"], ["#8171ee", "#9c8ff7"],
+    ["#43bac2", "#65d2d5"], ["#5b8ce6", "#7da8ee"], ["#e06fa8", "#ed91bf"], ["#65718b", "#8490a9"]
+  ];
+
+  function resetHanoi() {
+    clearInterval(hanoi.timer);
+    Object.assign(hanoi, {
+      rods: [Array.from({ length: hanoi.count }, (_, i) => hanoi.count - i), [], []],
+      moves: 0, history: [], selected: null, seconds: 0, timer: null, started: false, locked: false, demo: false
+    });
+    $("#hanoiMoves").textContent = "0";
+    $("#hanoiBest").textContent = 2 ** hanoi.count - 1;
+    $("#hanoiTime").textContent = "00:00";
+    $("#hanoiDifficulty").textContent = hanoi.count <= 3 ? "入门" : hanoi.count <= 5 ? "进阶" : "挑战";
+    $("#hanoiTheory").textContent = `2${"⁰¹²³⁴⁵⁶⁷⁸⁹"[hanoi.count]}−1`;
+    renderHanoi();
+  }
+
+  function startHanoiTimer() {
+    if (hanoi.started) return;
+    hanoi.started = true;
+    hanoi.timer = setInterval(() => {
+      hanoi.seconds++;
+      $("#hanoiTime").textContent = padTime(hanoi.seconds);
+    }, 1000);
+  }
+
+  function renderHanoi() {
+    $(".tower").forEach((tower, rodIndex) => {
+      const box = $(".disks", tower);
+      box.innerHTML = "";
+      tower.classList.toggle("target", hanoi.selected !== null && hanoi.selected !== rodIndex);
+      hanoi.rods[rodIndex].forEach((size, index) => {
+        const disk = document.createElement("div");
+        disk.className = "disk";
+        if (index === hanoi.rods[rodIndex].length - 1) disk.classList.add("top");
+        if (hanoi.selected === rodIndex && index === hanoi.rods[rodIndex].length - 1) disk.classList.add("selected");
+        disk.style.width = `${30 + size * (62 / hanoi.count)}%`;
+        disk.style.background = `linear-gradient(180deg,${diskColors[size - 1][1]},${diskColors[size - 1][0]})`;
+        disk.dataset.size = size;
+        disk.dataset.rod = rodIndex;
+        disk.draggable = index === hanoi.rods[rodIndex].length - 1;
+        box.appendChild(disk);
+      });
+    });
+  }
+
+  function beep(frequency = 400) {
+    if (!hanoi.sound) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.value = frequency;
+      gain.gain.setValueAtTime(.05, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .12);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + .12);
+    } catch (_) { /* audio is optional */ }
+  }
+
+  function validHanoiMove(from, to) {
+    if (from === to || !hanoi.rods[from].length) return false;
+    const moving = hanoi.rods[from][hanoi.rods[from].length - 1];
+    const target = hanoi.rods[to][hanoi.rods[to].length - 1];
+    return target === undefined || moving < target;
+  }
+
+  function moveHanoi(from, to, record = true) {
+    if (!validHanoiMove(from, to)) {
+      beep(170);
+      toast("大圆盘不能放在小圆盘上");
+      return false;
+    }
+    startHanoiTimer();
+    const disk = hanoi.rods[from].pop();
+    hanoi.rods[to].push(disk);
+    if (record) {
+      hanoi.history.push([from, to]);
+      hanoi.moves++;
+      $("#hanoiMoves").textContent = hanoi.moves;
+    }
+    hanoi.selected = null;
+    beep(460 + disk * 45);
+    renderHanoi();
+    if (hanoi.rods[2].length === hanoi.count && record) {
+      clearInterval(hanoi.timer);
+      hanoi.locked = true;
+      if (hanoi.demo) return true;
+      const optimal = hanoi.moves === 2 ** hanoi.count - 1;
+      reward(optimal ? 35 : 25);
+      setTimeout(() => showModal(
+        optimal ? "完美解法！" : "挑战完成！",
+        `你用 ${hanoi.moves} 步、${padTime(hanoi.seconds)} 完成了 ${hanoi.count} 层汉诺塔${optimal ? "，正好达到理论最优。" : "。再试一次，向最优步数靠近吧！"}`,
+        resetHanoi
+      ), 350);
+    }
+    return true;
+  }
+
+  $(".tower").forEach(tower => {
+    tower.addEventListener("click", () => {
+      if (hanoi.locked) return;
+      const rod = Number(tower.dataset.rod);
+      if (hanoi.selected === null) {
+        if (!hanoi.rods[rod].length) return toast("这根柱子上还没有圆盘");
+        hanoi.selected = rod; renderHanoi();
+      } else if (hanoi.selected === rod) {
+        hanoi.selected = null; renderHanoi();
+      } else {
+        moveHanoi(hanoi.selected, rod);
+      }
+    });
+    tower.addEventListener("dragover", e => e.preventDefault());
+    tower.addEventListener("drop", e => {
+      e.preventDefault();
+      if (hanoi.locked) return;
+      const from = Number(e.dataTransfer.getData("text/plain"));
+      moveHanoi(from, Number(tower.dataset.rod));
+    });
+  });
+  $("#hanoiBoard").addEventListener("dragstart", e => {
+    if (e.target.classList.contains("disk")) e.dataTransfer.setData("text/plain", e.target.dataset.rod);
+  });
+  $("#hanoiLevels").addEventListener("click", e => {
+    const btn = e.target.closest("[data-disks]");
+    if (!btn) return;
+    hanoi.count = Number(btn.dataset.disks);
+    $("#hanoiLevels button").forEach(b => b.classList.toggle("active", b === btn));
+    resetHanoi();
+  });
+  $("#hanoiReset").addEventListener("click", resetHanoi);
+  $("#hanoiUndo").addEventListener("click", () => {
+    if (hanoi.locked || !hanoi.history.length) return toast("还没有可以撤销的步骤");
+    const [from, to] = hanoi.history.pop();
+    hanoi.rods[from].push(hanoi.rods[to].pop());
+    hanoi.moves--; hanoi.selected = null;
+    $("#hanoiMoves").textContent = hanoi.moves;
+    renderHanoi();
+  });
+  $("#hanoiSound").addEventListener("click", e => {
+    hanoi.sound = !hanoi.sound;
+    e.currentTarget.classList.toggle("muted", !hanoi.sound);
+  });
+
+  function solveHanoi(n, from, to, aux, result = []) {
+    if (n === 0) return result;
+    solveHanoi(n - 1, from, aux, to, result);
+    result.push([from, to]);
+    solveHanoi(n - 1, aux, to, from, result);
+    return result;
+  }
+  function findHanoiHint() {
+    const targetSequence = solveHanoi(hanoi.count, 0, 2, 1, []);
+    const simulated = [Array.from({ length: hanoi.count }, (_, i) => hanoi.count - i), [], []];
+    for (const [from, to] of targetSequence) {
+      if (JSON.stringify(simulated) === JSON.stringify(hanoi.rods)) return [from, to];
+      simulated[to].push(simulated[from].pop());
+    }
+    if (JSON.stringify(simulated) === JSON.stringify(hanoi.rods)) return null;
+    // 对偏离最优路径的局面，寻找将最小合法圆盘向目标柱推进的一步。
+    for (let from = 0; from < 3; from++) {
+      for (let to = 2; to >= 0; to--) if (validHanoiMove(from, to)) return [from, to];
+    }
+    return null;
+  }
+  $("#hanoiHint").addEventListener("click", () => {
+    if (hanoi.locked) return;
+    const hint = findHanoiHint();
+    if (!hint) return toast("已经完成啦！");
+    toast(`试试把 ${"ABC"[hint[0]]} 柱顶部圆盘移到 ${"ABC"[hint[1]]} 柱`);
+    hanoi.selected = hint[0]; renderHanoi();
+  });
+  $("#hanoiAuto").addEventListener("click", async () => {
+    if (hanoi.locked) return;
+    resetHanoi(); hanoi.locked = true; hanoi.demo = true;
+    $("#hanoiAuto").textContent = "演示中…";
+    const steps = solveHanoi(hanoi.count, 0, 2, 1, []);
+    for (const [from, to] of steps) {
+      await new Promise(resolve => setTimeout(resolve, hanoi.count >= 6 ? 90 : 230));
+      hanoi.locked = false; moveHanoi(from, to); hanoi.locked = true;
+    }
+    hanoi.locked = false; hanoi.demo = false;
+    $("#hanoiAuto").textContent = "自动演示";
+    toast(`演示完成：${hanoi.count} 层汉诺塔最少需要 ${hanoi.moves} 步`);
+  });
+
+  // 24 点
+  const tfPuzzles = [
+    { nums: [3, 3, 8, 8], solution: "8 ÷ (3 - 8 ÷ 3)" },
+    { nums: [1, 5, 5, 5], solution: "5 × (5 - 1 ÷ 5)" },
+    { nums: [4, 4, 6, 8], solution: "(6 - 4) × (8 + 4)" },
+    { nums: [2, 3, 4, 6], solution: "6 ÷ (3 - 2) × 4" },
+    { nums: [1, 3, 4, 6], solution: "6 ÷ (1 - 3 ÷ 4)" },
+    { nums: [2, 2, 7, 7], solution: "2 × (7 - 2 + 7)" },
+    { nums: [3, 5, 7, 9], solution: "3 + 5 + 7 + 9" },
+    { nums: [4, 5, 7, 8], solution: "4 + 5 + 7 + 8" }
+  ];
+  const tf = { puzzle: null, round: 0, score: 0, streak: 0, seconds: 0, timer: null, started: false, solved: false };
+
+  function newTF() {
+    clearInterval(tf.timer);
+    let next;
+    do { next = tfPuzzles[Math.floor(Math.random() * tfPuzzles.length)]; } while (next === tf.puzzle && tfPuzzles.length > 1);
+    tf.puzzle = next; tf.round++; tf.seconds = 0; tf.started = false; tf.solved = false;
+    $("#tfRound").textContent = tf.round;
+    $("#tfTime").textContent = "00:00";
+    $("#tfExpression").value = "";
+    $("#tfFeedback").className = "feedback";
+    $("#tfFeedback").textContent = "准备好了吗？试试你的第一种组合。";
+    $("#numberCards").innerHTML = tf.puzzle.nums.map(n => `<div class="number-card">${n}</div>`).join("");
+  }
+  function startTFTimer() {
+    if (tf.started) return;
+    tf.started = true;
+    tf.timer = setInterval(() => { tf.seconds++; $("#tfTime").textContent = padTime(tf.seconds); }, 1000);
+  }
+
+  function normalizeExpression(expression) {
+    return expression.replace(/×/g, "*").replace(/÷/g, "/").replace(/\s/g, "");
+  }
+  function checkTF() {
+    if (tf.solved) return toast("这一题已经答对啦，换一题继续吧");
+    startTFTimer();
+    const raw = $("#tfExpression").value;
+    const expr = normalizeExpression(raw);
+    const feedback = $("#tfFeedback");
+    if (!expr) return toast("先输入一个算式");
+    if (!/^[\d+\-*/().]+$/.test(expr)) {
+      feedback.className = "feedback error";
+      return feedback.textContent = "算式中只能使用数字、四则运算符和括号。";
+    }
+    const used = expr.match(/\d+(?:\.\d+)?/g)?.map(Number) || [];
+    const expected = [...tf.puzzle.nums].sort((a, b) => a - b);
+    if (used.length !== 4 || JSON.stringify(used.sort((a, b) => a - b)) !== JSON.stringify(expected)) {
+      feedback.className = "feedback error";
+      return feedback.textContent = "需要把卡片上的四个数字各使用一次。";
+    }
+    let value;
+    try { value = Function(`"use strict"; return (${expr})`)(); } catch (_) {
+      feedback.className = "feedback error";
+      return feedback.textContent = "算式格式似乎不完整，请检查括号和运算符。";
+    }
+    if (Number.isFinite(value) && Math.abs(value - 24) < 1e-8) {
+      tf.solved = true; clearInterval(tf.timer); tf.score += Math.max(10, 40 - tf.seconds); tf.streak++;
+      $("#tfScore").textContent = tf.score; $("#tfStreak").textContent = tf.streak;
+      feedback.className = "feedback success";
+      feedback.textContent = `✓ 太棒了！${raw} = 24，用时 ${padTime(tf.seconds)}。`;
+      reward(18);
+      setTimeout(() => showModal("算得漂亮！", `你成功用四个数字得到 24，本题获得 ${Math.max(10, 40 - tf.seconds)} 分。`, newTF), 450);
+    } else {
+      tf.streak = 0; $("#tfStreak").textContent = "0";
+      feedback.className = "feedback error";
+      feedback.textContent = `当前结果是 ${Number.isFinite(value) ? Math.round(value * 1000) / 1000 : "无效值"}，再调整一下组合吧。`;
+    }
+  }
+  $("#mathKeypad").addEventListener("click", e => {
+    const btn = e.target.closest("[data-key]"); if (!btn) return;
+    const input = $("#tfExpression"), key = btn.dataset.key;
+    startTFTimer();
+    if (key === "clear") input.value = "";
+    else if (key === "back") input.value = input.value.slice(0, -1);
+    else input.value += key;
+    input.focus();
+  });
+  $("#tfCheck").addEventListener("click", checkTF);
+  $("#tfExpression").addEventListener("input", startTFTimer);
+  $("#tfExpression").addEventListener("keydown", e => { if (e.key === "Enter") checkTF(); });
+  $("#tfNew").addEventListener("click", newTF);
+  $("#tfHint").addEventListener("click", () => {
+    const solution = tf.puzzle.displaySolution || tf.puzzle.solution;
+    $("#tfFeedback").className = "feedback";
+    $("#tfFeedback").textContent = `提示：可以尝试从 “${solution.split(/[×÷+\-]/)[0].trim()}” 这个部分开始思考。`;
+  });
+
+  // 数字密码
+  const code = { secret: "", tries: 0, seconds: 0, timer: null, started: false, revealed: new Set(), solved: false };
+  function createSecret() {
+    const digits = "0123456789".split("");
+    let result = "";
+    while (result.length < 4) {
+      const index = Math.floor(Math.random() * digits.length);
+      if (result.length === 0 && digits[index] === "0") continue;
+      result += digits.splice(index, 1)[0];
+    }
+    return result;
+  }
+  function newCode() {
+    clearInterval(code.timer);
+    code.secret = createSecret(); code.tries = 0; code.seconds = 0; code.started = false; code.revealed.clear(); code.solved = false;
+    $("#codeInput").value = ""; $("#codeTries").textContent = "0"; $("#codeTime").textContent = "00:00";
+    $("#guessHistory").innerHTML = '<div class="empty-history">还没有记录，输入你的第一组猜测吧</div>';
+    renderCodeDisplay();
+  }
+  function startCodeTimer() {
+    if (code.started) return;
+    code.started = true;
+    code.timer = setInterval(() => { code.seconds++; $("#codeTime").textContent = padTime(code.seconds); }, 1000);
+  }
+  function renderCodeDisplay(showAll = false) {
+    $("#codeDisplay span").forEach((el, i) => {
+      const visible = showAll || code.revealed.has(i);
+      el.textContent = visible ? code.secret[i] : "?";
+      el.classList.toggle("revealed", visible);
+    });
+  }
+  function guessCode() {
+    if (code.solved) return;
+    startCodeTimer();
+    const guess = $("#codeInput").value.trim();
+    if (!/^\d{4}$/.test(guess)) return toast("请输入完整的 4 位数字");
+    if (new Set(guess).size !== 4) return toast("四个数字不能重复");
+    let a = 0, b = 0;
+    [...guess].forEach((digit, i) => {
+      if (digit === code.secret[i]) a++;
+      else if (code.secret.includes(digit)) b++;
+    });
+    code.tries++; $("#codeTries").textContent = code.tries;
+    const history = $("#guessHistory");
+    $(".empty-history", history)?.remove();
+    history.insertAdjacentHTML("afterbegin", `<div class="guess-row"><span class="guess-index">#${code.tries}</span><span class="guess-value">${guess}</span><span class="guess-result"><b>${a}A</b><i>${b}B</i></span></div>`);
+    $("#codeInput").value = "";
+    if (a === 4) {
+      code.solved = true; clearInterval(code.timer); renderCodeDisplay(true);
+      reward(code.tries <= 8 ? 30 : 20);
+      setTimeout(() => showModal("密码破解成功！", `答案是 ${code.secret}。你通过 ${code.tries} 次猜测，在 ${padTime(code.seconds)} 内找到了它。`, newCode), 450);
+    } else toast(`${a}A${b}B：${a} 个位置正确，${b} 个数字正确但位置不对`);
+  }
+  $("#digitKeypad").innerHTML = [..."1234567890"].map(n => `<button data-digit="${n}">${n}</button>`).join("") + '<button data-digit="back">⌫</button>';
+  $("#digitKeypad").addEventListener("click", e => {
+    const btn = e.target.closest("[data-digit]"); if (!btn) return;
+    const input = $("#codeInput");
+    startCodeTimer();
+    if (btn.dataset.digit === "back") input.value = input.value.slice(0, -1);
+    else if (input.value.length < 4) input.value += btn.dataset.digit;
+    input.focus();
+  });
+  $("#codeInput").addEventListener("input", e => {
+    startCodeTimer();
+    e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4);
+  });
+  $("#codeInput").addEventListener("keydown", e => { if (e.key === "Enter") guessCode(); });
+  $("#codeGuess").addEventListener("click", guessCode);
+  $("#codeNew").addEventListener("click", newCode);
+  $("#codeHint").addEventListener("click", () => {
+    const hidden = [0,1,2,3].filter(i => !code.revealed.has(i));
+    if (!hidden.length) return toast("所有数字都已经揭示了");
+    const index = hidden[Math.floor(Math.random() * hidden.length)];
+    code.revealed.add(index); renderCodeDisplay();
+    toast(`第 ${index + 1} 位已经为你揭示`);
+  });
+
+  // 数列挑战
+  const seqQuestions = [
+    { line: [2, 4, 8, 16, "?", 64], answer: 32, choices: [24, 30, 32, 36], hint: "每一项都和前一项存在相同的倍数关系。", explain: "每一项都是前一项的 2 倍，所以 16 × 2 = 32。" },
+    { line: [1, 4, 9, 16, "?", 36], answer: 25, choices: [20, 24, 25, 27], hint: "试着把这些数写成某个整数的乘方。", explain: "这是平方数列：1²、2²、3²、4²、5²、6²。" },
+    { line: [3, 6, 11, 18, "?", 38], answer: 27, choices: [25, 26, 27, 28], hint: "观察相邻两项的差，它们本身也构成一个简单数列。", explain: "相邻差依次为 3、5、7、9、11，所以问号处是 18 + 9 = 27。" },
+    { line: [1, 1, 2, 3, 5, "?", 13], answer: 8, choices: [7, 8, 9, 10], hint: "从第三项开始，它由前面的两项共同决定。", explain: "斐波那契数列：每一项等于前两项之和，3 + 5 = 8。" },
+    { line: [2, 5, 4, 7, 6, "?", 8], answer: 9, choices: [8, 9, 10, 11], hint: "把奇数位置和偶数位置分开观察。", explain: "奇数项为 2、4、6、8；偶数项为 5、7、9，因此答案是 9。" },
+    { line: [81, 27, 9, "?", 1], answer: 3, choices: [2, 3, 4, 6], hint: "这是一个不断缩小的等比数列。", explain: "每一项都是前一项除以 3，所以 9 ÷ 3 = 3。" },
+    { line: [2, 3, 5, 8, 12, "?", 23], answer: 17, choices: [15, 16, 17, 18], hint: "相邻项的差依次增加 1。", explain: "依次加 1、2、3、4、5、6，因此 12 + 5 = 17。" },
+    { line: [1, 2, 6, 24, "?", 720], answer: 120, choices: [96, 100, 120, 144], hint: "每次乘上的整数都比上一次大 1。", explain: "阶乘数列：1!、2!、3!、4!、5!、6!，所以答案是 120。" }
+  ];
+  const seq = { index: 0, score: 0, correct: 0, answered: false, order: [] };
+  function startSequence() {
+    seq.index = 0; seq.score = 0; seq.correct = 0; seq.answered = false;
+    seq.order = [...seqQuestions].sort(() => Math.random() - .5);
+    renderSequence();
+  }
+  function renderSequence() {
+    const q = seq.order[seq.index];
+    seq.answered = false;
+    $("#seqRound").textContent = seq.index + 1;
+    $("#seqScore").textContent = seq.score;
+    $("#seqCorrect").textContent = seq.correct;
+    $("#seqProgress").textContent = `${Math.round(seq.index / seqQuestions.length * 100)}%`;
+    $("#sequenceLine").innerHTML = q.line.map(item => `<span class="sequence-item ${item === "?" ? "missing" : ""}">${item}</span>`).join("");
+    $("#answerGrid").innerHTML = q.choices.map(choice => `<button class="answer-btn" data-answer="${choice}">${choice}</button>`).join("");
+    $("#seqExplanation").className = "explanation-box";
+    $("#seqExplanation").textContent = "观察相邻数字之间的变化，规律可能不止一种。";
+    $("#seqNext").disabled = true;
+    $("#seqNext").textContent = seq.index === seqQuestions.length - 1 ? "查看结果" : "下一题 →";
+  }
+  $("#answerGrid").addEventListener("click", e => {
+    const btn = e.target.closest("[data-answer]");
+    if (!btn || seq.answered) return;
+    seq.answered = true;
+    const q = seq.order[seq.index], chosen = Number(btn.dataset.answer), correct = chosen === q.answer;
+    $(".answer-btn").forEach(el => {
+      el.disabled = true;
+      if (Number(el.dataset.answer) === q.answer) el.classList.add("correct");
+    });
+    if (!correct) btn.classList.add("wrong");
+    else { seq.correct++; seq.score += 10; }
+    $("#seqScore").textContent = seq.score; $("#seqCorrect").textContent = seq.correct;
+    $("#seqExplanation").className = `explanation-box ${correct ? "success" : "error"}`;
+    $("#seqExplanation").textContent = `${correct ? "✓ 回答正确！" : `答案是 ${q.answer}。`}${q.explain}`;
+    $("#seqNext").disabled = false;
+  });
+  $("#seqHint").addEventListener("click", () => {
+    if (seq.answered) return;
+    $("#seqExplanation").className = "explanation-box";
+    $("#seqExplanation").textContent = `提示：${seq.order[seq.index].hint}`;
+  });
+  $("#seqNext").addEventListener("click", () => {
+    if (!seq.answered) return;
+    if (seq.index < seqQuestions.length - 1) { seq.index++; renderSequence(); }
+    else {
+      $("#seqProgress").textContent = "100%";
+      reward(15 + seq.correct * 2);
+      showModal("数列挑战完成！", `你答对了 ${seq.correct} / ${seqQuestions.length} 题，获得 ${seq.score} 分。`, startSequence);
+    }
+  });
+
+  saveStats();
+  resetHanoi();
+  newTF();
+  newCode();
+  startSequence();
+})();
+
+</script>
+</body>
+</html>
